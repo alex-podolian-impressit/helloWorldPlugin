@@ -461,4 +461,7 @@
     <string name="plugin_documentation_summary">Get Help With Using This Tool By Browsing The User Guide</string>
 
 
+    <string name="map_view">Map view</string>
+    <string name="dashboard_view">Dashboard view</string>
+
 </resources>

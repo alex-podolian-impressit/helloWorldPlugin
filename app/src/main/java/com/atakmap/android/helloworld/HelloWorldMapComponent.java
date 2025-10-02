@@ -33,6 +33,7 @@ import com.atakmap.android.data.URIContentManager;
 import com.atakmap.android.dropdown.DropDownMapComponent;
 import com.atakmap.android.helloworld.aidl.ILogger;
 import com.atakmap.android.helloworld.aidl.SimpleService;
+import com.atakmap.android.helloworld.ara.AraHudController;
 import com.atakmap.android.helloworld.importer.HelloImportResolver;
 import com.atakmap.android.helloworld.plugin.R;
 import com.atakmap.android.helloworld.routes.RouteExportMarshal;
@@ -96,10 +97,10 @@ import javax.xml.transform.dom.DOMSource;
 import javax.xml.transform.stream.StreamResult;
 
 /**
- * This is an example of a MapComponent within the ATAK 
+ * This is an example of a MapComponent within the ATAK
  * ecosphere.   A map component is the building block for all
- * activities within the system.   This defines a concrete 
- * thought or idea. 
+ * activities within the system.   This defines a concrete
+ * thought or idea.
  */
 public class HelloWorldMapComponent extends DropDownMapComponent implements SharedPreferences.OnSharedPreferenceChangeListener {
 
@@ -122,6 +123,8 @@ public class HelloWorldMapComponent extends DropDownMapComponent implements Shar
     private AtakPreferences prefs;
     private AtakAuthenticationCredentials authenticationCredentials;
 
+    private AraHudController araHud;
+
     @Override
     public void onStart(final Context context, final MapView view) {
         Log.d(TAG, "onStart");
@@ -134,13 +137,13 @@ public class HelloWorldMapComponent extends DropDownMapComponent implements Shar
 
     @Override
     public void onResume(final Context context,
-            final MapView view) {
+                         final MapView view) {
         Log.d(TAG, "onResume");
     }
 
     @Override
     public void onStop(final Context context,
-            final MapView view) {
+                       final MapView view) {
         Log.d(TAG, "onStop");
     }
 
@@ -181,7 +184,7 @@ public class HelloWorldMapComponent extends DropDownMapComponent implements Shar
 
     @Override
     public void onCreate(final Context context, Intent intent,
-            final MapView view) {
+                         final MapView view) {
 
         // Set the theme.  Otherwise, the plugin will look vastly different
         // than the main ATAK experience.   The theme needs to be set 
@@ -213,7 +216,7 @@ public class HelloWorldMapComponent extends DropDownMapComponent implements Shar
 
                     @Override
                     public boolean toCotDetail(MapItem item, CotEvent event,
-                            CotDetail root) {
+                                               CotDetail root) {
                         Log.d(TAG, "converting to cot detail from: "
                                 + item.getUID());
                         return true;
@@ -279,14 +282,14 @@ public class HelloWorldMapComponent extends DropDownMapComponent implements Shar
         UIDHandler.getInstance().addAttributeInjector(
                 new UIDHandler.AttributeInjector() {
                     public void injectIntoDetail(Marker marker,
-                            CotDetail detail) {
+                                                 CotDetail detail) {
                         if (marker.getType().startsWith("a-f"))
                             return;
                         detail.setAttribute("nett", "XX");
                     }
 
                     public void injectIntoMarker(CotDetail detail,
-                            Marker marker) {
+                                                 Marker marker) {
                         if (marker.getType().startsWith("a-f"))
                             return;
                         String callsign = detail.getAttribute("nett");
@@ -369,7 +372,7 @@ public class HelloWorldMapComponent extends DropDownMapComponent implements Shar
         DocumentedIntentFilter filter = new DocumentedIntentFilter();
         filter.addAction("com.atakmap.android.helloworld.myspecialdetail",
                 "this intent launches the special drop down",
-                new DocumentedExtra[] {
+                new DocumentedExtra[]{
                         new DocumentedExtra("targetUID",
                                 "the map item identifier used to populate the drop down")
                 });
@@ -485,7 +488,7 @@ public class HelloWorldMapComponent extends DropDownMapComponent implements Shar
                     existing = tv;
                 }
                 if (mapItem != null)
-                    ((TextView)existing).setText("Extra User Experience Provided by HelloWorld: " + mapItem.getTitle());
+                    ((TextView) existing).setText("Extra User Experience Provided by HelloWorld: " + mapItem.getTitle());
 
                 return existing;
             }
@@ -493,7 +496,6 @@ public class HelloWorldMapComponent extends DropDownMapComponent implements Shar
 
         ImportExportMapComponent.getInstance().addImporterClass(
                 this.helloImporter = new HelloImportResolver(view));
-
 
 
         // handling a preference  SharedPreferences saved preferences
@@ -508,6 +510,16 @@ public class HelloWorldMapComponent extends DropDownMapComponent implements Shar
             Log.d(TAG, "saved username and password: " +
                     authenticationCredentials.username + " " + authenticationCredentials.password + " " + authenticationCredentials.site + " " + authenticationCredentials.type);
         }
+
+        this.araHud = new AraHudController(view, pluginContext);
+        DocumentedIntentFilter hudFilter = new DocumentedIntentFilter();
+        hudFilter.addAction(AraHudController.ACTION_TOGGLE_ARA_HUD, "Toggle ARA HUD");
+        hudFilter.addAction(AraHudController.ACTION_HIDE_ARA_HUD, "Hide ARA HUD");
+        this.registerDropDownReceiver(this.araHud, hudFilter);
+//        // auto-open HUD once the map is laid out
+//        view.postDelayed(
+//                () -> AtakBroadcast.getInstance()
+//                .sendBroadcast(new Intent(AraHudController.ACTION_TOGGLE_ARA_HUD)), 350); // 300–500ms works well on most devices
     }
 
     @Override
@@ -759,7 +771,7 @@ public class HelloWorldMapComponent extends DropDownMapComponent implements Shar
 
         @Override
         public void onServiceConnected(ComponentName className,
-                IBinder iBinder) {
+                                       IBinder iBinder) {
 
             service = SimpleService.Stub.asInterface(iBinder);
             Log.d(TAG, "connected to the simple service");
@@ -783,7 +795,6 @@ public class HelloWorldMapComponent extends DropDownMapComponent implements Shar
     };
 
 
-
     private void reprocessMapItems() {
         final MapGroup rootGroup = MapView.getMapView().getRootGroup();
         // look for all things that start with any of the items
@@ -791,7 +802,7 @@ public class HelloWorldMapComponent extends DropDownMapComponent implements Shar
             @Override
             public void run() {
                 rootGroup.deepForEachItem(new FilterMapOverlay.TypeFilter(
-                        Set.of(new String[] {"a-f", "a-n", "a-h" })) {
+                        Set.of(new String[]{"a-f", "a-n", "a-h"})) {
 
                     @Override
                     public boolean onItemFunction(final MapItem item) {

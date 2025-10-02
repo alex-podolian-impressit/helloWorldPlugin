@@ -59,7 +59,7 @@ buildscript {
         }
     }
     dependencies {
-        classpath 'com.android.tools.build:gradle:8.8.2'
+        classpath 'com.android.tools.build:gradle:8.13.0'
         if(isDevKitEnabled()) {
             classpath "com.atakmap.gradle:atak-gradle-takdev:${takdevVersion}"
         } else {
@@ -83,10 +83,10 @@ allprojects {
 apply plugin: 'com.android.application'
 apply plugin: 'atak-takdev-plugin'
 apply from: "../gradle/typst.gradle"
+apply plugin: 'org.jetbrains.kotlin.android'
 
 
-
-def supportedFlavors = 
+def supportedFlavors =
 [
     [ name : 'civ', default: true ],
     [ name : 'mil' /** example: true **/],
@@ -252,6 +252,9 @@ android {
         abortOnError true
         checkReleaseBuilds true
     }
+    kotlinOptions {
+        jvmTarget = '17'
+    }
 }
 
 
@@ -270,6 +273,7 @@ dependencies {
         exclude module: 'collection'
         exclude module: 'customview'
     }
+    implementation 'androidx.core:core-ktx:1.17.0'
 
     androidTestImplementation 'androidx.lifecycle:lifecycle-runtime:2.2.0'
 

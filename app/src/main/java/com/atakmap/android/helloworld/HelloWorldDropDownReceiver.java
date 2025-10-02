@@ -66,6 +66,7 @@ import com.atakmap.android.emergency.tool.EmergencyManager;
 import com.atakmap.android.emergency.tool.EmergencyType;
 import com.atakmap.android.gui.ImportFileBrowserDialog;
 import com.atakmap.android.gui.coordinateentry.CoordinateEntryCapability;
+import com.atakmap.android.helloworld.ara.AraHudController;
 import com.atakmap.android.helloworld.heatmap.GLSimpleHeatMapLayer;
 import com.atakmap.android.helloworld.heatmap.SimpleHeatMapLayer;
 import com.atakmap.android.helloworld.image.MapScreenshotExample;
@@ -89,7 +90,6 @@ import com.atakmap.android.helloworld.speechtotext.SpeechNineLine;
 import com.atakmap.android.helloworld.speechtotext.SpeechPointDropper;
 import com.atakmap.android.helloworld.speechtotext.SpeechToActivity;
 import com.atakmap.android.helloworld.tools.LRFPointTool;
-import com.atakmap.android.helloworld.view.ViewOverlayExample;
 import com.atakmap.android.hierarchy.HierarchyListReceiver;
 import com.atakmap.android.icons.UserIcon;
 import com.atakmap.android.image.quickpic.QuickPicReceiver;
@@ -108,7 +108,6 @@ import com.atakmap.android.maps.DefaultMapGroup;
 import com.atakmap.android.maps.Ellipse;
 import com.atakmap.android.maps.MapActivity;
 import com.atakmap.android.maps.MapComponent;
-import com.atakmap.android.maps.MetaDataHolder2;
 import com.atakmap.android.maps.MapEvent;
 import com.atakmap.android.maps.MapEventDispatcher;
 import com.atakmap.android.maps.MapGroup;
@@ -116,6 +115,7 @@ import com.atakmap.android.maps.MapItem;
 import com.atakmap.android.maps.MapView;
 import com.atakmap.android.maps.MapView.RenderStack;
 import com.atakmap.android.maps.Marker;
+import com.atakmap.android.maps.MetaDataHolder2;
 import com.atakmap.android.maps.MultiPolyline;
 import com.atakmap.android.maps.PointMapItem;
 import com.atakmap.android.maps.PointMapItem.OnPointChangedListener;
@@ -412,13 +412,13 @@ public class HelloWorldDropDownReceiver extends DropDownReceiver implements
             Log.v(TAG,
                     "Received ADD message for "
                             + descBundle
-                                    .getString(TAKServer.DESCRIPTION_KEY)
+                            .getString(TAKServer.DESCRIPTION_KEY)
                             + ": enabled="
                             + descBundle.getBoolean(
-                                    TAKServer.ENABLED_KEY, true)
+                            TAKServer.ENABLED_KEY, true)
                             + ": connected="
                             + descBundle.getBoolean(
-                                    TAKServer.CONNECTED_KEY, false));
+                            TAKServer.CONNECTED_KEY, false));
         }
     };
 
@@ -427,11 +427,11 @@ public class HelloWorldDropDownReceiver extends DropDownReceiver implements
         @Override
         public void onResults(double distance, double azimuth, double inclination, boolean success) {
             Log.d(TAG, distance + ", " +
-                            azimuth + ", " +
-                            inclination +
-                            " point from self: " +
-                                   GeoCalculations.pointAtDistance(getMapView().getSelfMarker().getPoint(),
-                                           distance, azimuth, inclination));
+                    azimuth + ", " +
+                    inclination +
+                    " point from self: " +
+                    GeoCalculations.pointAtDistance(getMapView().getSelfMarker().getPoint(),
+                            distance, azimuth, inclination));
             getMapView().post(new Runnable() {
                 @Override
                 public void run() {
@@ -446,7 +446,7 @@ public class HelloWorldDropDownReceiver extends DropDownReceiver implements
     /**************************** CONSTRUCTOR *****************************/
 
     public HelloWorldDropDownReceiver(final MapView mapView,
-            final Context context, HelloWorldMapOverlay overlay) {
+                                      final Context context, HelloWorldMapOverlay overlay) {
         super(mapView);
         this.pluginContext = context;
         this.mapOverlay = overlay;
@@ -470,13 +470,13 @@ public class HelloWorldDropDownReceiver extends DropDownReceiver implements
 
             @Override
             protected void enabled(TAKServer port,
-                    boolean enabled) {
+                                   boolean enabled) {
                 Log.d(TAG, "stream enabled");
             }
 
             @Override
             protected void connected(TAKServer port,
-                    boolean connected) {
+                                     boolean connected) {
                 Log.d(TAG, "stream connected");
             }
 
@@ -547,7 +547,7 @@ public class HelloWorldDropDownReceiver extends DropDownReceiver implements
                 } else if (id == R.id.customMenuDefault) {
                     toast(context.getString(R.string.customMenuDefault));
                 } else if (id == R.id.customMenuFactory) {
-                   toast(context.getString(R.string.customMenuFactory));
+                    toast(context.getString(R.string.customMenuFactory));
                 } else if (id == R.id.issLocation) {
                     toast(context.getString(R.string.issLocation));
                 } else if (id == R.id.lrfTool) {
@@ -740,7 +740,7 @@ public class HelloWorldDropDownReceiver extends DropDownReceiver implements
                 byte[] b = baos.toByteArray();
                 String encoded = "base64://"
                         + android.util.Base64.encodeToString(b,
-                                android.util.Base64.NO_WRAP | Base64.URL_SAFE);
+                        android.util.Base64.NO_WRAP | Base64.URL_SAFE);
 
                 Icon.Builder markerIconBuilder = new Icon.Builder()
                         .setImageUri(0, encoded);
@@ -778,7 +778,7 @@ public class HelloWorldDropDownReceiver extends DropDownReceiver implements
 
                             @Override
                             public void onClick(DialogInterface dialog,
-                                    int which) {
+                                                int which) {
                                 dialog.dismiss();
                             }
                         });
@@ -806,34 +806,30 @@ public class HelloWorldDropDownReceiver extends DropDownReceiver implements
         recyclerView = new RecyclerViewDropDown(getMapView(), pluginContext);
         final Button recyclerViewBtn = helloView
                 .findViewById(R.id.recyclerViewBtn);
-        recyclerViewBtn.setOnClickListener(new OnClickListener() {
-                    @Override
-                    public void onClick(View v) {
-                        setRetain(true);
-                        recyclerView.show();
-                    }
-                });
+        recyclerViewBtn.setOnClickListener(v -> {
+            setRetain(true);
+            recyclerView.show();
+        });
 
         tabView = new TabViewDropDown(getMapView(), pluginContext);
         final Button tabViewBtn = helloView
                 .findViewById(R.id.tabViewBtn);
         tabViewBtn.setOnClickListener(new OnClickListener() {
-                    @Override
-                    public void onClick(View v) {
-                        setRetain(true);
-                        tabView.show();
-                    }
-                });
-
-//        View overlayViewBtn = helloView.findViewById(R.id.overlayViewBtn);
-        final Button overlayViewBtn = helloView
-                .findViewById(R.id.overlayViewBtn);
-        overlayViewBtn.setOnClickListener(new OnClickListener() {
             @Override
             public void onClick(View v) {
-                AtakBroadcast.getInstance().sendBroadcast(new Intent(
-                        ViewOverlayExample.TOGGLE_OVERLAY_VIEW));
+                setRetain(true);
+                tabView.show();
             }
+        });
+
+        final Button overlayViewBtn = helloView.findViewById(R.id.overlayViewBtn);
+        overlayViewBtn.setOnClickListener(v -> {
+            // 1) hide the ATAK right drop-down that this receiver owns
+            hideDropDown();
+
+            // 2) toggle our custom HUD overlays (left list + right details)
+            AtakBroadcast.getInstance()
+                    .sendBroadcast(new Intent(AraHudController.ACTION_TOGGLE_ARA_HUD));
         });
 
         final Button dropdownBtn = helloView.
@@ -900,11 +896,11 @@ public class HelloWorldDropDownReceiver extends DropDownReceiver implements
                 labels.setAttribute("seg0", seg0);
 
                 seg1.setAttribute("segment", 1);
-                seg1.setAttribute("text","segment1\nmultiline1\nmultiline2");
+                seg1.setAttribute("text", "segment1\nmultiline1\nmultiline2");
                 labels.setAttribute("seg1", seg1);
 
                 seg2.setAttribute("segment", 2);
-                seg2.setAttribute("text","segment2\nmultiline");
+                seg2.setAttribute("text", "segment2\nmultiline");
                 labels.setAttribute("seg2", seg2);
 
                 r.setMetaAttributeSet("labels", labels);
@@ -1302,7 +1298,7 @@ public class HelloWorldDropDownReceiver extends DropDownReceiver implements
             @Override
             public void onReceive(Context context, Intent intent) {
                 Intent browserIntent = new Intent(Intent.ACTION_VIEW, Uri.parse("https://www.google.com"));
-                ((ATAKActivity)mapView.getContext()).startActivity(browserIntent);
+                ((ATAKActivity) mapView.getContext()).startActivity(browserIntent);
                 Log.d(TAG, "do action here");
             }
         }, new AtakBroadcast.DocumentedIntentFilter("com.atakmap.android.helloworld.launchWebBrowser"));
@@ -1492,7 +1488,8 @@ public class HelloWorldDropDownReceiver extends DropDownReceiver implements
                         point,
                         UUID.randomUUID().toString());
                 Log.d(TAG, "creating a new marker for: " + m.getUID());
-                m.setType("b-g-n-M-O-B");;
+                m.setType("b-g-n-M-O-B");
+                ;
 
                 m.setMetaString("how", "h-g-i-g-o");
                 m.setMetaString("callsign", "Custom Marker");
@@ -1586,7 +1583,6 @@ public class HelloWorldDropDownReceiver extends DropDownReceiver implements
                 v.setSelected(!v.isSelected());
             }
         });
-
 
 
         final Button issLocation = helloView
@@ -1731,7 +1727,7 @@ public class HelloWorldDropDownReceiver extends DropDownReceiver implements
                                 "rtsp://3.84.6.190:554/vod/mp4:BigBuckBunny_115k.mov");
                 Intent i = new Intent("com.atakmap.maps.video.DISPLAY");
                 i.putExtra("CONNECTION_ENTRY", ce);
-                i.putExtra("layers", new String[] {
+                i.putExtra("layers", new String[]{
                         "test-layer"
                 });
                 i.putExtra("cancelClose", "true");
@@ -1767,8 +1763,8 @@ public class HelloWorldDropDownReceiver extends DropDownReceiver implements
                 // note: do not call onRangeFinderInfo as it will bypass other listeners looking to get
                 // the data.   The format for the process command is documented as
                 // version, uid, system time, distance, azimuth, elevation
-                LocalRangeFinderInput.getInstance().process("1," + "fake,"+
-                        new CoordinatedTime().getMilliseconds() + "," + distance +"," + azimuth +","+ elevation);
+                LocalRangeFinderInput.getInstance().process("1," + "fake," +
+                        new CoordinatedTime().getMilliseconds() + "," + distance + "," + azimuth + "," + elevation);
             }
         });
 
@@ -1795,13 +1791,13 @@ public class HelloWorldDropDownReceiver extends DropDownReceiver implements
             public void onClick(View v) {
                 if (v.isSelected()) {
                     Intent intent = new Intent(ActionBarReceiver.REMOVE_TOOLS);
-                    intent.putExtra("menus", new ActionMenuData[] {
+                    intent.putExtra("menus", new ActionMenuData[]{
                             amd
                     });
                     AtakBroadcast.getInstance().sendBroadcast(intent);
                 } else {
                     Intent intent = new Intent(ActionBarReceiver.ADD_NEW_TOOLS);
-                    intent.putExtra("menus", new ActionMenuData[] {
+                    intent.putExtra("menus", new ActionMenuData[]{
                             amd
                     });
                     AtakBroadcast.getInstance().sendBroadcast(intent);
@@ -1867,7 +1863,7 @@ public class HelloWorldDropDownReceiver extends DropDownReceiver implements
             public void onClick(View v) {
                 new MapScreenshotExample(mapView, pluginContext).start();
                 Toast.makeText(context, pluginContext.getString(
-                        R.string.map_screenshot_started),
+                                R.string.map_screenshot_started),
                         Toast.LENGTH_LONG).show();
             }
         });
@@ -2125,8 +2121,8 @@ public class HelloWorldDropDownReceiver extends DropDownReceiver implements
                 final Context ctx = getMapView().getContext();
                 CoordinateEntryCapability.getInstance(ctx).showDialog(
                         ctx.getString(com.atakmap.app.R.string.rb_coord_title),
-                                null, true,
-                                getMapView().getPointWithElevation(), null, false,
+                        null, true,
+                        getMapView().getPointWithElevation(), null, false,
                         new CoordinateEntryCapability.ResultCallback() {
                             @Override
                             public void onResultCallback(String pane, GeoPointMetaData point, String suggestedAffiliation) {
@@ -2202,7 +2198,7 @@ public class HelloWorldDropDownReceiver extends DropDownReceiver implements
 
                     @Override
                     public Object toObjectOf(Class<?> aClass, ExportFilters exportFilters) throws FormatNotSupportedException {
-                        return new MissionPackageExportWrapper(false,"/sdcard/atak/support/support.inf");
+                        return new MissionPackageExportWrapper(false, "/sdcard/atak/support/support.inf");
                     }
                 });
                 try {
@@ -2255,8 +2251,8 @@ public class HelloWorldDropDownReceiver extends DropDownReceiver implements
         spinner.setOnItemSelectedListener(new SimpleItemSelectedListener() {
             @Override
             public void onItemSelected(AdapterView<?> parent,
-                    View view,
-                    int position, long id) {
+                                       View view,
+                                       int position, long id) {
                 if (view instanceof TextView)
                     ((TextView) view).setTextColor(Color.WHITE);
             }
@@ -2570,10 +2566,10 @@ public class HelloWorldDropDownReceiver extends DropDownReceiver implements
         String countNum = "Javacodegeeks: " + count + " records are deleted.";
         toast(countNum);
 
-        String[] names = new String[] {
+        String[] names = new String[]{
                 "Joe", "Bob", "Sam", "Carol"
         };
-        String[] dates = new String[] {
+        String[] dates = new String[]{
                 "01/01/2001", "01/01/2002", "01/01/2003", "01/01/2004"
         };
         for (int i = 0; i < names.length; ++i) {
@@ -2700,7 +2696,7 @@ public class HelloWorldDropDownReceiver extends DropDownReceiver implements
                 Log.d(TAG,
                         "used the custom action to toggle layer visibility on: "
                                 + intent
-                                        .getStringExtra("uid"));
+                                .getStringExtra("uid"));
                 ExampleLayer l = mapOverlay.findLayer(intent
                         .getStringExtra("uid"));
                 if (l != null) {
@@ -2719,7 +2715,7 @@ public class HelloWorldDropDownReceiver extends DropDownReceiver implements
                 Log.d(TAG,
                         "used the custom action to delete the layer on: "
                                 + intent
-                                        .getStringExtra("uid"));
+                                .getStringExtra("uid"));
                 ExampleLayer l = mapOverlay.findLayer(intent
                         .getStringExtra("uid"));
                 if (l != null) {
@@ -2833,7 +2829,7 @@ public class HelloWorldDropDownReceiver extends DropDownReceiver implements
     public void createSpeechMarker(HashMap<String, String> s) {
         final GeoPoint mgrsPoint;
         try {
-            String[] coord = new String[] {
+            String[] coord = new String[]{
                     s.get("numericGrid") + s.get("alphaGrid"),
                     s.get("squareID"),
                     s.get("easting"),
@@ -2978,7 +2974,7 @@ public class HelloWorldDropDownReceiver extends DropDownReceiver implements
             float r = ((0x00FF0000 & color) >> 16) / 256f;
             float g = ((0x0000FF00 & color) >> 8) / 256f;
             float b = ((0x000000FF & color) >> 0) / 256f;
-            SensorDetailHandler.addFovToMap(camera1, 90, 70, 400, new float[] {
+            SensorDetailHandler.addFovToMap(camera1, 90, 70, 400, new float[]{
                     r, g, b, 90
             }, true);
         }
@@ -3068,7 +3064,7 @@ public class HelloWorldDropDownReceiver extends DropDownReceiver implements
         ds.setMetaBoolean("archive", false);
         ds.setTitle("DrawingShape-1");
         ds.setStrokeColor(Color.RED);
-        ds.setPoints(new GeoPoint[] {
+        ds.setPoints(new GeoPoint[]{
                 new GeoPoint(0, 0), new GeoPoint(1, 1), new GeoPoint(2, 1)
         });
         ds.setHeight(100);
@@ -3084,7 +3080,7 @@ public class HelloWorldDropDownReceiver extends DropDownReceiver implements
         ds = new DrawingShape(mapView, "ds-2");
         ds.setMetaBoolean("archive", false);
         ds.setTitle("DrawingShape-2");
-        ds.setPoints(new GeoPoint[] {
+        ds.setPoints(new GeoPoint[]{
                 new GeoPoint(0, 0), new GeoPoint(-1, -1), new GeoPoint(-2, -1)
         });
         ds.setHeight(200);
@@ -3099,12 +3095,12 @@ public class HelloWorldDropDownReceiver extends DropDownReceiver implements
         mp.setMetaBoolean("archive", false);
         group.addItem(mp);
         mp.setMetaBoolean("editable", false);
-        
+
         mp.setMovable(false);
         ds = new DrawingShape(mapView, "ds-3");
         ds.setMetaBoolean("archive", false);
         ds.setTitle("DrawingShape-3");
-        ds.setPoints(new GeoPoint[] {
+        ds.setPoints(new GeoPoint[]{
                 new GeoPoint(0, 0), new GeoPoint(2, 0), new GeoPoint(2, -1)
         });
         ds.setClosed(true);
@@ -3118,7 +3114,7 @@ public class HelloWorldDropDownReceiver extends DropDownReceiver implements
         ds = new DrawingShape(mapView, "ds-4");
         ds.setMetaBoolean("archive", false);
         ds.setTitle("DrawingShape-4");
-        ds.setPoints(new GeoPoint[] {
+        ds.setPoints(new GeoPoint[]{
                 new GeoPoint(0, 0), new GeoPoint(-2, 0), new GeoPoint(-2, 1)
         });
         ds.setStrokeColor(Color.GREEN);
@@ -3179,8 +3175,8 @@ public class HelloWorldDropDownReceiver extends DropDownReceiver implements
         if (mi != null) mi.removeFromGroup();
         DrawingShape line1 = new DrawingShape(mapView, "line1");
         line1.setMetaBoolean("archive", false);
-        line1.setPoints(new GeoPoint[] { new GeoPoint(7,3, -100),
-                new GeoPoint(7,4,-100) });
+        line1.setPoints(new GeoPoint[]{new GeoPoint(7, 3, -100),
+                new GeoPoint(7, 4, -100)});
         line1.setAltitudeMode(Feature.AltitudeMode.Absolute);
         line1.setColor(Color.RED);
         group.addItem(line1);
@@ -3189,8 +3185,8 @@ public class HelloWorldDropDownReceiver extends DropDownReceiver implements
         if (mi != null) mi.removeFromGroup();
         DrawingShape line2 = new DrawingShape(mapView, "line2");
         line2.setMetaBoolean("archive", false);
-        line2.setPoints(new GeoPoint[] { new GeoPoint(7.2,3.2, -100),
-                new GeoPoint(7.2,4.2,-100) });
+        line2.setPoints(new GeoPoint[]{new GeoPoint(7.2, 3.2, -100),
+                new GeoPoint(7.2, 4.2, -100)});
         line2.setColor(Color.MAGENTA);
         line2.setAltitudeMode(Feature.AltitudeMode.ClampToGround);
         group.addItem(line2);
@@ -3367,7 +3363,7 @@ public class HelloWorldDropDownReceiver extends DropDownReceiver implements
 
             float asr = (x * x + y * y + z * z)
                     / (SensorManager.GRAVITY_EARTH
-                            * SensorManager.GRAVITY_EARTH);
+                    * SensorManager.GRAVITY_EARTH);
             if (Math.abs(x) > 6 || Math.abs(y) > 6 || Math.abs(z) > 8)
                 Log.d(TAG, "gravity=" + SensorManager.GRAVITY_EARTH + " x=" + x
                         + " y=" + y + " z=" + z + " asr=" + asr);
@@ -3420,9 +3416,9 @@ public class HelloWorldDropDownReceiver extends DropDownReceiver implements
     };
 
 
-
     /**
      * Note - this will become a API offering in 4.5.1 and beyond.
+     *
      * @param context
      * @param drawableId
      * @return
@@ -3449,7 +3445,7 @@ public class HelloWorldDropDownReceiver extends DropDownReceiver implements
     }
 
     private int[] generateHeatMap() {
-        int[] data = new int[] {
+        int[] data = new int[]{
                 1, 1, 2, 0, 0, 0, 0, 0,
                 1, 4, 2, 0, 0, 0, 0, 0,
                 2, 2, 0, 0, 0, 0, 0, 0,
@@ -3469,7 +3465,8 @@ public class HelloWorldDropDownReceiver extends DropDownReceiver implements
 
     /**
      * Brute Force calculation
-     * @param points a listing of ordered points
+     *
+     * @param points   a listing of ordered points
      * @param distance the distance into the ordered points in meters
      * @returns the point that falls on the line described by the listing of ordered points with the
      * distance in
@@ -3477,10 +3474,10 @@ public class HelloWorldDropDownReceiver extends DropDownReceiver implements
     private GeoPoint findArbitraryPointOnLine(@NonNull List<GeoPoint> points, double distance) {
         for (int i = 1; i < points.size(); ++i) {
             GeoPoint b = points.get(i);
-            GeoPoint a = points.get(i-1);
+            GeoPoint a = points.get(i - 1);
 
             final double dist = GeoCalculations.slantDistanceTo(a, b);
-            distance-=dist;
+            distance -= dist;
             if (distance < 0) {
                 final double azimuth = GeoCalculations.bearingTo(b, a);
                 final double inclination;
@@ -3496,11 +3493,11 @@ public class HelloWorldDropDownReceiver extends DropDownReceiver implements
                 return GeoCalculations.pointAtDistance(b, azimuth, Math.abs(distance), inclination);
             }
         }
-        return points.get(points.size()-1);
+        return points.get(points.size() - 1);
     }
 
 
-    private void addTemporaryOverlay() { 
+    private void addTemporaryOverlay() {
 
         // What's the best practice for adding a WMTS layer as a temporary overlay to a mapview? I'm currently 
         // using this approach with WMTSQueryLayers - is there a better way?  In addition how do i add a weblayer 
@@ -3508,7 +3505,7 @@ public class HelloWorldDropDownReceiver extends DropDownReceiver implements
 
 
         // craft your URL with the X,Y,Z substitutions based on the tile request
-        String layerUrl =  "https://sometileserver.com/wmts?SERVICE=WMTS&VERSION=1.0.0&REQUEST=GetTile&...&TileMatrix=EPSG:3857:{$z}&TileRow={$y}&TileCol={$x}";
+        String layerUrl = "https://sometileserver.com/wmts?SERVICE=WMTS&VERSION=1.0.0&REQUEST=GetTile&...&TileMatrix=EPSG:3857:{$z}&TileRow={$y}&TileCol={$x}";
         String layerName = "My Temporary Layer";
         int minZoom = 0;
         // max zoom; this will be in the WMTS GetCapabilities
@@ -3536,11 +3533,12 @@ public class HelloWorldDropDownReceiver extends DropDownReceiver implements
         if (br != null)
             AtakBroadcast.getInstance().unregisterReceiver(br);
     }
+
     /**
      * If in your code you start an activity with a request code.
      * equal to
      * onActivityResult(int requestCode, int resultCode,
-     *             Intent data)
+     * Intent data)
      */
     public void registerOnActivityResultListener() {
 
